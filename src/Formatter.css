@@ -1,0 +1,156 @@
+.formatter-container {
+    display: flex;
+    height: 100%;
+    gap: var(--spacing-md);
+}
+
+.pane {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface-color);
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+}
+
+.pane-header {
+    padding: var(--spacing-sm) var(--spacing-md);
+    background: #f1f5f9;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.pane-header h2 {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.char-count {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.pane textarea {
+    flex: 1;
+    border: none;
+    resize: none;
+    padding: var(--spacing-md);
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--text-primary);
+}
+
+.pane textarea:focus {
+    outline: none;
+}
+
+.controls-pane {
+    width: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    padding: var(--spacing-lg) 0;
+    flex-shrink: 0;
+}
+
+.settings-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: var(--spacing-md);
+}
+
+.settings-group label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.settings-group input {
+    width: 100%;
+}
+
+.settings-group .unit {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-danger {
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.btn-primary {
+    background-color: var(--accent-color);
+    color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background-color: var(--accent-hover);
+}
+
+.btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-secondary {
+    background-color: white;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background-color: #f1f5f9;
+}
+
+.btn-danger {
+    background-color: transparent;
+    color: #ef4444;
+    margin-top: auto;
+    /* Push to bottom if space allows, or use gap */
+}
+
+.btn-danger:hover {
+    background-color: #fef2f2;
+}
+
+.divider {
+    height: 1px;
+    background: var(--border-color);
+    margin: var(--spacing-sm) 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .formatter-container {
+        flex-direction: column;
+        height: auto;
+    }
+
+    .pane {
+        height: 300px;
+        /* Fixed height for mobile panes */
+    }
+
+    .controls-pane {
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding: var(--spacing-sm);
+        justify-content: center;
+    }
+}

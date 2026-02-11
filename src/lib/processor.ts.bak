@@ -1,0 +1,89 @@
+export interface ProcessingOptions {
+    targetLength: number;
+}
+
+// List of models to try in order of preference
+const MODELS_TO_TRY = [
+    "gemini-exp-1206",       // Experimental models often have separate free quotas
+    "gemini-2.5-flash",      // Newer model seen in your list
+    "gemini-2.0-flash-lite-preview-02-05", // Putting this back just in case
+    "gemini-2.0-flash-lite",
+    "gemini-2.0-flash-001",
+    "gemini-2.0-flash"
+];
+
+export async function processText(
+    text: string,
+    apiKey: string,
+    options: ProcessingOptions
+): Promise<string> {
+
+    const systemPrompt = `
+あなたはプロの編集者です。
+以下の「音声文字起こしテキスト」を、note投稿用の記事に整形してください。
+
+## 整形ルール（厳守）
+1. **文章の意味を変えない**: 結論や要約を勝手に追加しない。
+2. **不要な口癖のみ削除**: 「えーと」「あの」「その」「ですね」「まあ」などは削除するが、文脈に必要なものは残す。
+3. **重複の統合**: 同じ内容の繰り返しは1つにまとめる（意図は残す）。
+4. **自然な改行**: 1〜3行ごとに自然な改行を入れる（呼吸のように）。句読点の前後でも改行してよい。
+5. **見出しの設置**: 話の流れから「見出し」を**3つだけ**付ける。新しい話題は作らない。
+   - 形式: ## 見出し
+6. **区切り線禁止**: 水平線（---）は使用しない。
+7. **トーンの維持**: 「今回は〜というお話です」や、断定を和らげる言葉（というか、わりと、たぶん）は削除せず、話し言葉の迷いや温度感を残す。
+8. **文字数調整**: 出力は ${options.targetLength}文字（±300文字）程度を目指す。
+
+## 出力形式
+- タイトルは不要。
+- 見出しと本文のみのプレーンテキスト。
+- 箇条書きは、話者が明確に列挙している場合のみ使用。
+
+## 入力テキスト
+${text}
+`;
+
+    let errorLog: string[] = [];
+
+    // Try each model until one works
+    for (const model of MODELS_TO_TRY) {
+        try {
+            const cleanModel = model.replace('models/', '');
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${cleanModel}:generateContent?key=${apiKey}`;
+
+            const response = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    contents: [{
+                        parts: [{ text: systemPrompt }]
+                    }]
+                })
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                const errorMessage = errorData.error?.message || response.statusText;
+                throw new Error(errorMessage);
+            }
+
+            const data = await response.json();
+
+            if (!data.candidates || data.candidates.length === 0) {
+                throw new Error("No content generated.");
+            }
+
+            // Success! Return the text.
+            return data.candidates[0].content.parts[0].text;
+
+        } catch (error: any) {
+            console.warn(`Failed with ${model}:`, error.message);
+            errorLog.push(`${model}: ${error.message}`);
+        }
+    }
+
+    // If we get here, all models failed.
+    console.error("All models failed.");
+    throw new Error(`Formatting Failed. All attempts failed.\n\nDetails:\n${errorLog.join('\n')}`);
+}
